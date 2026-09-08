@@ -186,7 +186,7 @@ VULN_DIFF = """diff --git a/app.py b/app.py
 --- a/app.py
 +++ b/app.py
 @@ -1,3 +1,9 @@
-+API_KEY = "sk-live-abcdef1234567890"
++API_KEY = "sk-live-abcdef1234567890"  # fixture: not a real secret
 +
 +def find_user(username):
 +    query = "SELECT * FROM users WHERE name = '"

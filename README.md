@@ -1,6 +1,6 @@
 <div align="center">
 
-![Genesis logo](assets/logo.svg)
+<img src="assets/logo.svg" width="180" alt="Genesis logo">
 
 # ⚡ GENESIS
 ### *The Autonomous AI Software Factory*

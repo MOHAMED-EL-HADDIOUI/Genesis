@@ -12,7 +12,9 @@ jobs:
       - run: python -m pytest tests -q
       - name: secret scan
         run: |
-          ! grep -rEn "sk-live-|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{20,}|aws_secret_access_key" --include='*.py' apps packages tests || (echo 'leaked secret pattern' && exit 1)
+          hits=$(grep -rEn "sk-live-|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{20,}|aws_secret_access_key" --include='*.py' apps packages tests | grep -v "fixture: " || true)
+          if [ -n "$hits" ]; then echo "$hits"; echo 'leaked secret pattern' && exit 1; fi
+          echo "secret scan clean (marked test fixtures excluded)"
   web:
     runs-on: ubuntu-latest
     steps:

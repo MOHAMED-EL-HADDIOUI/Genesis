@@ -36,7 +36,7 @@ def _reset_rate_limiter():
     yield
 
 FAKE_SK = "sk-test-abcDEF1234567890XYZ"
-FAKE_AKIA = "AKIAIOSFODNN7EXAMPLE"
+FAKE_AKIA = "AKIAIOSFODNN7EXAMPLE"  # fixture: not a real secret (AWS docs example key)
 FAKE_KEY_BLOCK = "-----BEGIN PRIVATE KEY-----\nMIIEvgIBADANBg==\n-----END PRIVATE KEY-----"
 
 

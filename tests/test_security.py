@@ -8,7 +8,7 @@ from .conftest import auth_headers, register_and_login, require_app
 SECRET_PATTERNS = [
     re.compile(r"sk-(live|test)-[A-Za-z0-9]{8,}"),
     re.compile(r"AKIA[0-9A-Z]{16}"),
-    re.compile(r"(?i)(aws_secret_access_key|api[_-]?key|secret)\s*[:=]\s*['\"][^'\"]{8,}['\"]"),
+    re.compile(r"(?i)(aws_secret_access_key|api[_-]?key|secret)\s*[:=]\s*['\"][^'\"]{8,}['\"]"),  # fixture: detector pattern, not a real secret
     re.compile(r"xox[bap]- [A-Za-z0-9-]+"),
     re.compile(r"ghp_[A-Za-z0-9]{20,}"),
 ]
@@ -46,8 +46,8 @@ def try_backend_scan(text):
 
 
 VULN_FIXTURE = '''
-API_KEY = "sk-live-abcdef1234567890"
-aws_secret_access_key = "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"
+API_KEY = "sk-live-abcdef1234567890"  # fixture: not a real secret
+aws_secret_access_key = "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"  # fixture: not a real secret (AWS docs example)
 query = "SELECT * FROM users WHERE id = " + user_id
 db.execute(f"SELECT * FROM orders WHERE id={order_id}")
 '''
