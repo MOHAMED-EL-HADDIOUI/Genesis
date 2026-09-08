@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: genesis-api
+spec:
+  replicas: 2
+  selector:
+    matchLabels: { app: genesis-api }
+  template:
+    metadata:
+      labels: { app: genesis-api }
+    spec:
+      containers:
+        - name: api
+          image: genesis-api:latest
+          ports: [{ containerPort: 8000 }]
+          env:
+            - { name: SECRET_KEY, valueFrom: { secretKeyRef: { name: genesis-secrets, key: secret-key } } }
+            - { name: DATABASE_URL, value: "sqlite:////data/genesis.db" }
+          livenessProbe: { httpGet: { path: /health, port: 8000 }, initialDelaySeconds: 15, periodSeconds: 20 }
+          readinessProbe: { httpGet: { path: /ready, port: 8000 }, initialDelaySeconds: 5, periodSeconds: 10 }
+          resources:
+            requests: { cpu: "250m", memory: "256Mi" }
+            limits: { cpu: "1000m", memory: "1Gi" }
+          volumeMounts: [{ name: data, mountPath: /data }]
+      volumes: [{ name: data, emptyDir: {} }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: genesis-web
+spec:
+  replicas: 2
+  selector:
+    matchLabels: { app: genesis-web }
+  template:
+    metadata:
+      labels: { app: genesis-web }
+    spec:
+      containers:
+        - name: web
+          image: genesis-web:latest
+          ports: [{ containerPort: 80 }]
+          livenessProbe: { httpGet: { path: /, port: 80 }, initialDelaySeconds: 10, periodSeconds: 20 }
+          readinessProbe: { httpGet: { path: /, port: 80 }, initialDelaySeconds: 5, periodSeconds: 10 }
+          resources:
+            requests: { cpu: "100m", memory: "128Mi" }
+            limits: { cpu: "500m", memory: "512Mi" }

@@ -1,0 +1,31 @@
+name: ci
+on: { push: {}, pull_request: {} }
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r apps/api/requirements.txt
+      - run: python -m py_compile $(git ls-files 'tests/*.py' 'apps/api/**/*.py' | tr '\n' ' ')
+      - run: python -m pytest tests -q
+      - name: secret scan
+        run: |
+          ! grep -rEn "sk-live-|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{20,}|aws_secret_access_key" --include='*.py' apps packages tests || (echo 'leaked secret pattern' && exit 1)
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - working-directory: apps/web
+        run: npm ci
+      - working-directory: apps/web
+        run: npm run build
+  containers:
+    runs-on: ubuntu-latest
+    needs: [backend, web]
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f infrastructure/docker/Dockerfile.api -t genesis-api:ci .
