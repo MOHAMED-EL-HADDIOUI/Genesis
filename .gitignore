@@ -1,4 +1,8 @@
+# Local environment files and secrets; keep safe example templates tracked.
 .env
+.env.*
+!.env.example
+!.env.*.example
 *.db
 __pycache__/
 *.pyc
